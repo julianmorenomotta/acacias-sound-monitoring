@@ -14,6 +14,7 @@ sys.path.append(str(Path(__file__).parent.parent / "src"))
 from sbcnn_sed.data.dataset import UrbanSedDataset
 from sbcnn_sed.utils.scaler import MinMaxScaler
 from sbcnn_sed.model.models import SBCNNSed
+from sbcnn_sed.utils.checkpoint import load_model_state_dict
 
 PROCESSED_DATA_PATH = Path("data/processed/URBAN-SED_v2.0.0")
 MODEL_SAVE_PATH = Path("models/checkpoints/best_sed_model.pth")
@@ -95,7 +96,7 @@ if args.resume and RESUME_PATH.exists():
 
     checkpoint = torch.load(RESUME_PATH, map_location=device)
 
-    model.load_state_dict(checkpoint["model_state_dict"])
+    load_model_state_dict(model, checkpoint)
     optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
     start_epoch = checkpoint["epoch"] + 1
 

@@ -7,6 +7,7 @@ from sbcnn_sed.utils.constants import URBAN_SED_CLASSES
 from sbcnn_sed.utils.scaler import MinMaxScaler
 from sbcnn_sed.model.models import SBCNNSed
 from sbcnn_sed.data.features import MelSpectrogramExtractor
+from sbcnn_sed.utils.checkpoint import load_model_state_dict
 
 
 class SoundEventDetector:
@@ -42,7 +43,7 @@ class SoundEventDetector:
 
         checkpoint = torch.load(weights_path, map_location=self.device)
 
-        self.model.load_state_dict(checkpoint["model_state_dict"])
+        load_model_state_dict(self.model, checkpoint)
         self.model.to(self.device)
         self.model.eval()
 

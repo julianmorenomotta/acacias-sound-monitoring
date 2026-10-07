@@ -14,6 +14,7 @@ from sbcnn_sed.utils.constants import URBAN_SED_CLASSES
 from sbcnn_sed.data.dataset import UrbanSedDataset
 from sbcnn_sed.utils.scaler import MinMaxScaler
 from sbcnn_sed.model.models import SBCNNSed
+from sbcnn_sed.utils.checkpoint import load_model_state_dict
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
@@ -52,7 +53,7 @@ def main():
         return
 
     checkpoint = torch.load(CHECKPOINT_PATH, map_location=device)
-    model.load_state_dict(checkpoint["model_state_dict"])
+    load_model_state_dict(model, checkpoint)
     logger.info(
         f"Loaded checkpoitn from epoch{checkpoint['epoch']} with val loss: {checkpoint.get('best_val_loss', 'N/A')}"
     )
