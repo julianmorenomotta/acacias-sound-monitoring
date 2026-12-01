@@ -249,6 +249,6 @@ uv run pytest tests/ -v
 | Web UI + Hugging Face Space deployment | Done |
 | Automated tests + CI | Done |
 | Hydra/OmegaConf config layer + typed schemas | In progress (scripts not yet migrated) |
-| Reproducible parity report vs. the Keras/DCASE baseline | Pending |
+| Reproducible parity report vs. the Keras/DCASE baseline | Draft (`docs/parity_report.md`; baseline numbers pending) |
 
 See `docs/roadmap.md` for the full plan.
