@@ -248,7 +248,7 @@ uv run pytest tests/ -v
 | Backend API (`/api/health`, `/api/predict`) | Done |
 | Web UI + Hugging Face Space deployment | Done |
 | Automated tests + CI | Done |
-| Hydra/OmegaConf config layer + typed schemas | In progress (scripts not yet migrated) |
-| Reproducible parity report vs. the Keras/DCASE baseline | Draft (`docs/parity_report.md`; baseline numbers pending) |
+| Hydra/OmegaConf config layer + typed schemas | In progress — see "Phase D: Hydra Migration" in `docs/roadmap.md` |
+| Reproducible parity report vs. the Keras/DCASE baseline | Draft — see `docs/roadmap.md` |
 
 See `docs/roadmap.md` for the full plan.

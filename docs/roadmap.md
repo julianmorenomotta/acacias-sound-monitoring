@@ -19,10 +19,8 @@ The project is a pure PyTorch reproduction of the `SB_CNN_SED` model (originally
 | 7 | UI & deployment — Gradio web app, Hugging Face Spaces deployment with CI/CD workflow | Done |
 
 **What is still missing after the reproduction effort:**
-- Automated test suite (unit tests, model shape tests, training smoke test)
-- CI pipeline for code quality (linting and tests on every push)
-- Formal parity report comparing PyTorch metrics against the original Keras/DCASE baseline
-- Backend API for programmatic access beyond the Gradio UI
+- Migration of `scripts/` and `app/` to the Hydra/OmegaConf config layer (see Phase D below)
+- Formal parity report comparing PyTorch metrics against the original Keras/DCASE baseline (see Phase D, step D5)
 
 The hardware research document (`docs/node_device.md`) contains a detailed study of low-cost acoustic monitoring devices and is available for reference.
 
@@ -32,7 +30,7 @@ The hardware research document (`docs/node_device.md`) contains a detailed study
 
 These items are ordered by dependency — each phase builds on the previous one.
 
-### Phase A: Code Quality
+### Phase A: Code Quality — Done
 
 **A1 — Automated Tests**
 Write a test suite covering:
@@ -48,7 +46,7 @@ Set up a GitHub Actions workflow (`.github/workflows/ci.yml`) that runs:
 
 This ensures code quality is maintained as new features are added.
 
-### Phase B: Backend API
+### Phase B: Backend API — Done
 
 Develop a lightweight REST API using FastAPI that:
 - Exposes an endpoint (e.g., `POST /predict`) accepting an uploaded audio file
@@ -66,6 +64,23 @@ Produce a formal parity report that:
 - Re-runs the original Keras baseline (from DCASE-models) on the same data, or references the saved evaluation metrics from `trained_models/SB_CNN_SED/URBAN_SED/test/`
 - Compares both sets of metrics and documents any discrepancies
 - Is saved as a document (e.g., `docs/parity_report.md`) for stakeholder review
+
+---
+
+### Phase D: Hydra Migration (current restructuring)
+
+Branch: `chore/parity-report`. Moves configuration from hardcoded values in `scripts/` to the Hydra/OmegaConf layer: the `configs/` tree composed via `defaults`, plus typed dataclass schemas in `src/sbcnn_sed/config/schemas.py`.
+
+This document is the single source of truth for the migration status.
+
+| Step | Description | Status |
+|------|-------------|--------|
+| D1 | Config tree + typed dataclass schemas (`configs/`, `src/sbcnn_sed/config/`) | Done |
+| D2 | Model refactored for `hydra.utils.instantiate` (architecture-as-data), with compatibility tests (`tests/test_config.py`) | Done |
+| D3 | Migrate `scripts/preprocess_dataset.py`, `train.py`, `evaluate.py` to Hydra composition (`@hydra.main` or `OmegaConf.compose`) | Pending |
+| D4 | Decide and document the `app/` strategy: migrate `SoundEventDetector`/`app/inference.py` to the same layer, or keep `configs/inference.yaml` as an intentional standalone runtime override | Pending |
+| D5 | Parity report: produce `docs/parity_report.md` with PyTorch metrics vs. the Keras/DCASE baseline | Draft (document not yet written) |
+| D6 | Merge `chore/parity-report` into `main` | Pending |
 
 ---
 
