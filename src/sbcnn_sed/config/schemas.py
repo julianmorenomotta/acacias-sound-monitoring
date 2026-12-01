@@ -90,6 +90,7 @@ class TrainConfig:
     num_workers: int = 4
     seed: int = 42
     checkpoint_path: str = "models/checkpoints/best_sed_model.pth"
+    resume: bool = False
     wandb: WandBConfig = field(default_factory=WandBConfig)
 
 

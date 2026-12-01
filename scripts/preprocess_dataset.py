@@ -5,12 +5,14 @@ import numpy as np
 from pathlib import Path
 from tqdm import tqdm
 import sys
+import hydra
+from omegaconf import OmegaConf
 
 sys.path.append(os.path.join(os.path.dirname(__file__), "../src"))
 
 from sbcnn_sed.data.features import MelSpectrogramExtractor
 from sbcnn_sed.utils.scaler import MinMaxScaler
-from sbcnn_sed.utils.constants import URBAN_SED_CLASSES
+from sbcnn_sed.config import AppConfig
 
 
 def get_event_roll(
@@ -41,12 +43,13 @@ def get_event_roll(
 
     return torch.from_numpy(y)
 
+@hydra.main(config_path="../configs", config_name="config", version_base=None)
+def main(cfg: AppConfig) -> None:
+    raw_ds_path = Path(cfg.data.raw_path)
+    processed_ds_path = Path(cfg.data.processed_path)
 
-def main():
-    raw_ds_path = Path("../data/raw/URBAN-SED_v2.0.0")
-    processed_ds_path = Path("../data/processed/URBAN-SED_v2.0.0")
-
-    extractor = MelSpectrogramExtractor()
+    features_kwargs = OmegaConf.to_container(cfg.features)
+    extractor = MelSpectrogramExtractor(**features_kwargs)
     scaler = MinMaxScaler()
 
     folds = ["train", "validate", "test"]
@@ -76,7 +79,7 @@ def main():
                 features.shape[0],
                 extractor.sequence_hop_time,
                 extractor.sequence_time,
-                URBAN_SED_CLASSES,
+                list(cfg.data.classes),
             )
 
             torch.save(features, out_feature_dir / f"{audio_path.stem}.pt")
@@ -90,7 +93,7 @@ def main():
                 if batch_max > scaler.max_val:
                     scaler.max_val = batch_max
 
-    scaler_path = processed_ds_path / "scaler.pt"
+    scaler_path = Path(cfg.data.scaler_path)
     scaler.save(scaler_path)
 
     print(f"Preprocessing complete. Scaler saved to {scaler_path}")

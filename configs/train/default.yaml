@@ -5,6 +5,7 @@ patience: 50
 num_workers: 4
 seed: 42
 checkpoint_path: models/checkpoints/best_sed_model.pth
+resume: false
 wandb:
   entity: julianmrn5-brl-media
   project: acacias-sound-monitor
