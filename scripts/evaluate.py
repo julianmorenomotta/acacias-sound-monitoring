@@ -6,25 +6,20 @@ import tqdm
 import logging
 import json
 from datetime import datetime
+import hydra
 
 # Ensure src is in the path
 sys.path.append(str(Path(__file__).parent.parent / "src"))
 
-from sbcnn_sed.utils.constants import URBAN_SED_CLASSES
+from sbcnn_sed.config.schemas import AppConfig
 from sbcnn_sed.data.dataset import UrbanSedDataset
 from sbcnn_sed.utils.scaler import MinMaxScaler
-from sbcnn_sed.model.models import SBCNNSed
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger("evaluate")
 
-PROCESSED_DATA_PATH = Path("data/processed/URBAN-SED_v2.0.0")
-CHECKPOINT_PATH = Path("models/checkpoints/best_sed_model.pth")
-BATCH_SIZE = 32
-NUM_WORKERS = 4
-THRESHOLD = 0.3
 
 device = torch.device(
     "cuda"
@@ -34,18 +29,24 @@ device = torch.device(
 
 logger.info(f"Using device: {device}")
 
+@hydra.main(config_path="../configs", config_name="config", version_base=None)
+def main(cfg: AppConfig) -> None:
+    PROCESSED_DATA_PATH = Path(cfg.data.processed_path)
+    CHECKPOINT_PATH = Path(cfg.train.checkpoint_path)
+    BATCH_SIZE = cfg.train.batch_size
+    NUM_WORKERS = cfg.train.num_workers
+    THRESHOLD = cfg.eval.threshold
 
-def main():
     scaler = MinMaxScaler()
     scaler.load(PROCESSED_DATA_PATH / "scaler.pt")
 
-    test_dataset = UrbanSedDataset(PROCESSED_DATA_PATH, fold="test", scaler=scaler)
+    test_dataset = UrbanSedDataset(PROCESSED_DATA_PATH, fold=cfg.data.fold, scaler=scaler)
     test_loader = DataLoader(
         test_dataset, batch_size=BATCH_SIZE, shuffle=False, num_workers=NUM_WORKERS
     )
     logger.info(f"test batches: {len(test_loader)}")
 
-    model = SBCNNSed(num_classes=10).to(device)
+    model = hydra.utils.instantiate(cfg.model).to(device)
 
     if not CHECKPOINT_PATH.exists():
         logger.warning(f"Error: checkpoint not found at {CHECKPOINT_PATH}")
@@ -59,9 +60,9 @@ def main():
 
     model.eval()
 
-    total_tp = torch.zeros(10).to(device)
-    total_fp = torch.zeros(10).to(device)
-    total_fn = torch.zeros(10).to(device)
+    total_tp = torch.zeros(len(cfg.data.classes)).to(device)
+    total_fp = torch.zeros(len(cfg.data.classes)).to(device)
+    total_fn = torch.zeros(len(cfg.data.classes)).to(device)
 
     logger.info("\n Starting evaluation pass")
     test_loop = tqdm.tqdm(test_loader, desc="testing")
@@ -113,7 +114,7 @@ def main():
 
     # --- 6. Formatting, Logging and Saving ---
     # Construct a dictionary report
-    dataset_classes = URBAN_SED_CLASSES
+    dataset_classes = list(cfg.data.classes)
 
     per_class_results = {}
     for i, cls_name in enumerate(dataset_classes):
@@ -141,7 +142,7 @@ def main():
     }
 
     # Save to JSON
-    reports_dir = Path("logs/reports")
+    reports_dir = Path(cfg.eval.report_dir)
     reports_dir.mkdir(parents=True, exist_ok=True)
     time_stamp = datetime.now().strftime("%Y%m%d_%H%M")
 

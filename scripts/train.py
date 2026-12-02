@@ -12,6 +12,7 @@ import logging
 import wandb
 import tqdm as tqdm
 import hydra
+import yaml
 
 sys.path.append(os.path.join(os.path.dirname(__file__), "../src"))
 
@@ -48,7 +49,7 @@ def main(cfg: AppConfig) -> None:
     wandb.init(
         entity=cfg.train.wandb.entity,
         project=cfg.train.wandb.project,
-        config=json.loads(OmegaConf.to_yaml(cfg))
+        config=yaml.safe_load(OmegaConf.to_yaml(cfg))
     )
 
     device = torch.device(
@@ -73,7 +74,7 @@ def main(cfg: AppConfig) -> None:
         val_dataset, batch_size=BATCH_SIZE, shuffle=True, num_workers=NUM_WORKERS
     )
 
-    logger.info(f"Train samples: {len(train_dataset)} | Val samples: {len(val_loader)}")
+    logger.info(f"Train samples: {len(train_dataset)} | Val samples: {len(val_dataset)}")
 
     model = hydra.utils.instantiate(cfg.model).to(device)
 
